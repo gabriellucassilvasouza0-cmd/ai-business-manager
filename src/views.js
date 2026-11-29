@@ -14,8 +14,8 @@ export const dataAttrs = (o) => ['v', 'f', 'p', 'q', 'c'].filter((k) => o[k] != 
 const R = (i) => ' style="--i:' + i + '"';
 const TINTS = ['t-mint', 't-peach', 't-sand', 't-sky'];
 
-function kpi(i, label, value, foot, bar) {
-  return '<div class="card kpi lift rise"' + R(i) + '><p class="kpi-label">' + label + '</p><p class="kpi-value">' + value + '</p>' +
+function kpi(i, label, value, foot, bar, count) {
+  return '<div class="card kpi lift rise"' + R(i) + '><p class="kpi-label">' + label + '</p><p class="kpi-value"' + (count ? ' data-count="' + count[0] + '" data-fmt="' + count[1] + '"' : '') + '>' + value + '</p>' +
     (bar != null ? '<div class="thin' + (bar.tone ? ' ' + bar.tone : '') + '" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, bar.v)).toFixed(1) + '%"></i></div>' : '') +
     '<div class="kpi-foot">' + foot + '</div></div>';
 }
@@ -40,7 +40,7 @@ export function viewDashboard() {
   const wkMax = Math.max(1, ...wk.map((d) => d.total));
   const month = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-  const hero = '<section class="hero rise"' + R(0) + '><div class="hero-main"><p class="hero-eyebrow">' + esc(state.org.name) + ' · últimos 30 dias</p>' +
+  const hero = '<section class="hero rise"' + R(0) + '><span class="slash s1" aria-hidden="true"></span><span class="slash s2" aria-hidden="true"></span><div class="hero-main"><p class="hero-eyebrow">' + esc(state.org.name) + ' · últimos 30 dias</p>' +
     '<h1 class="hero-title">' + hi + (first ? ', ' + esc(first) : '') + '. ' + (F.length ? F.length + ' ' + pl(F.length, 'ponto pede', 'pontos pedem') + ' atenção hoje.' : 'Tudo em dia por aqui.') + '</h1>' +
     '<p class="hero-sub">A Ipê lê os números da sua empresa antes de sugerir qualquer coisa, e nada muda no sistema sem a sua aprovação.</p>' +
     '<div class="hero-cta"><a class="btn btn-orange" href="#ia">' + icon('sparkles') + 'Perguntar à Ipê</a><button type="button" class="btn btn-on-ink" data-action="sale-new">' + icon('plus') + 'Nova venda</button></div></div>' +
@@ -53,10 +53,10 @@ export function viewDashboard() {
     '<a class="btn btn-ghost btn-sm" href="#ia" data-action="goto" data-v="ia" data-q="' + esc('Monte um plano de vendas para ' + next.name + ' com base nos meus produtos e clientes.') + '">' + icon('sparkles') + 'Planejar com a Ipê</a></section>';
 
   const kpis = '<section class="kpis" aria-label="Indicadores">' +
-    kpi(2, 'Faturamento', brl(m.revenue), m.change === null ? '<span class="kpi-note">sem base de comparação</span>' : '<span class="chip ' + (m.change >= 0 ? 'pos' : 'neg') + '">' + icon(m.change >= 0 ? 'up' : 'down') + pct(m.change) + '</span><span class="kpi-note">vs. 30 dias antes</span>', null) +
-    kpi(3, 'Vendas pagas', String(m.count), '<span class="kpi-note">' + m.pending.length + ' ' + pl(m.pending.length, 'pendente', 'pendentes') + '</span>', m.count + m.pending.length ? { v: m.count / (m.count + m.pending.length) * 100 } : null) +
-    kpi(4, 'Ticket médio', m.ticket === null ? '—' : brl(m.ticket), '<span class="kpi-note">por venda paga</span>', null) +
-    kpi(5, 'Conversão', m.conversion === null ? '—' : fmtPct(m.conversion), '<span class="kpi-note">' + m.buyers + ' de ' + state.customers.length + ' contatos compraram</span>', m.conversion === null ? null : { v: m.conversion, tone: 'orange' }) +
+    kpi(2, 'Faturamento', brl(m.revenue), m.change === null ? '<span class="kpi-note">sem base de comparação</span>' : '<span class="chip ' + (m.change >= 0 ? 'pos' : 'neg') + '">' + icon(m.change >= 0 ? 'up' : 'down') + pct(m.change) + '</span><span class="kpi-note">vs. 30 dias antes</span>', null, [m.revenue, 'brl']) +
+    kpi(3, 'Vendas pagas', String(m.count), '<span class="kpi-note">' + m.pending.length + ' ' + pl(m.pending.length, 'pendente', 'pendentes') + '</span>', m.count + m.pending.length ? { v: m.count / (m.count + m.pending.length) * 100 } : null, [m.count, 'int']) +
+    kpi(4, 'Ticket médio', m.ticket === null ? '—' : brl(m.ticket), '<span class="kpi-note">por venda paga</span>', null, m.ticket === null ? null : [m.ticket, 'brl']) +
+    kpi(5, 'Conversão', m.conversion === null ? '—' : fmtPct(m.conversion), '<span class="kpi-note">' + m.buyers + ' de ' + state.customers.length + ' contatos compraram</span>', m.conversion === null ? null : { v: m.conversion, tone: 'orange' }, m.conversion === null ? null : [m.conversion, 'pct']) +
   '</section>';
 
   const todo = '<section class="card todo-card rise"' + R(6) + '><div class="card-head"><h2>O que fazer agora</h2><a class="link" href="#ia" data-action="goto" data-v="ia" data-q="Analise os dados da empresa e me diga as 3 prioridades desta semana para vender mais, com um plano dia a dia.">Plano da semana com a Ipê</a></div>' +
@@ -66,7 +66,7 @@ export function viewDashboard() {
   const chart = '<section class="card c-chart rise"' + R(7) + '><div class="card-head"><h2>Faturamento por semana</h2><span class="muted small">Vendas pagas · 8 semanas</span></div>' +
     '<div class="chart" role="img" aria-label="Faturamento semanal das últimas 8 semanas. Semana atual: ' + esc(brl(W[7].total)) + '.">' +
       '<div class="y-axis"><span style="top:0">' + brlc(maxW) + '</span><span style="top:50%">' + brlc(maxW / 2) + '</span><span style="top:100%">R$ 0</span></div>' +
-      '<div class="plot"><div class="gridlines"><i></i><i></i><i></i></div><div class="bars">' + W.map((w, i) => { const hh = w.total ? Math.max(2, w.total / maxW * 100) : 0; return '<div class="bar-col"><div class="bar' + (i === 7 ? ' cur' : '') + '" style="height:' + hh.toFixed(1) + '%" title="' + w.label + ': ' + esc(brl(w.total)) + '">' + (i === 7 && w.total ? '<span class="bar-val">' + brlc(w.total) + '</span>' : '') + '</div></div>'; }).join('') + '</div></div>' +
+      '<div class="plot"><div class="gridlines"><i></i><i></i><i></i></div><div class="bars">' + W.map((w, i) => { const hh = w.total ? Math.max(2, w.total / maxW * 100) : 0; return '<div class="bar-col"><div class="bar' + (i === 7 ? ' cur' : '') + '" style="--i:' + i + ';height:' + hh.toFixed(1) + '%" title="' + w.label + ': ' + esc(brl(w.total)) + '">' + (i === 7 && w.total ? '<span class="bar-val">' + brlc(w.total) + '</span>' : '') + '</div></div>'; }).join('') + '</div></div>' +
       '<div class="x-axis">' + W.map((w, i) => '<span class="' + (i === 7 ? 'cur' : '') + '">' + w.label + '</span>').join('') + '</div>' +
     '</div><p class="muted small chart-note">Cada barra soma as vendas pagas de 7 dias. O rótulo é o dia em que a semana começa.</p></section>';
 

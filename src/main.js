@@ -1,6 +1,6 @@
 // Inicialização, autenticação, rotas, ações e formulários.
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
 import './styles.css';
 import { sb, errMsg, loadOrgs, loadAll, selectOrg, createOrg, updateOrg, saveProduct, deleteProduct, saveCustomer, deleteCustomer, createSale, setSaleStatus, createCampaign, updateCampaignMessage, approveCampaign, deleteCampaign, updateAutomation, setProductPrice } from './data.js';
 import { state, metrics, prod, cust, custStats, isAdmin, ORIGINS, STATUS, saleTotal } from './store.js';
@@ -8,6 +8,7 @@ import { esc, icon, LOGO, initials, brl, pl, dec, parseDec, isoDate, sum, EMAIL_
 import { VIEWS, NAV, ui, prodRows, custRows, custDetail, msgHTML, pricingOut, setPricingProduct, ipeSub } from './views.js';
 import { viewLanding, viewLogin, viewSignup, viewForgot, viewNewPassword, viewOnboarding, viewLoading, viewError, viewTerms, viewPrivacy } from './public.js';
 import * as ipe from './ipe.js';
+import { initMotion } from './motion.js';
 import { personalize } from './store.js';
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -83,6 +84,7 @@ function page(html, after) {
   root.innerHTML = html; lastView = null;
   if (after) after();
   window.scrollTo(0, 0);
+  initMotion(root, true);
 }
 function render() {
   applyTheme();
@@ -131,6 +133,7 @@ function renderApp(v) {
   view.classList.toggle('enter', entering);
   view.innerHTML = VIEWS[v].render();
   if (AFTER[v]) AFTER[v]();
+  initMotion(view, entering);
   if (entering) { window.scrollTo(0, 0); lastView = v; document.title = VIEWS[v].title + ' · AI Business Manager'; }
 }
 const refresh = () => { if (phase === 'app') render(); };
